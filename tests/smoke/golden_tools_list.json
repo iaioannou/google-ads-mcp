@@ -450,6 +450,324 @@
         }
       },
       "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Pauses or enables a campaign. Cannot remove a campaign.\n\nEnabling a campaign can start spending money, so confirm with the user before committing.\n\nPropose & Confirm Workflow (`validate_only` and `checksum`):\n1. Call with `validate_only=True` (the default). The tool returns `change_items` (old and new status) and a `checksum`, without committing anything.\n2. Present the `change_items` to the user and wait for explicit approval.\n3. Only after confirmation, call again with `validate_only=False`, the exact same parameters and the returned `checksum`.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "campaign_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "description": "The campaign ID (digits)."
+          },
+          "checksum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Checksum from the prior `validate_only=True` call. Required when `validate_only=False`."
+          },
+          "customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "description": "Google Ads Customer ID (digits or hyphenated)."
+          },
+          "login_customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional manager customer ID to use as the login-customer-id header."
+          },
+          "status": {
+            "description": "'ENABLED' or 'PAUSED'.",
+            "enum": [
+              "ENABLED",
+              "PAUSED"
+            ],
+            "type": "string"
+          },
+          "validate_only": {
+            "default": true,
+            "description": "If True (default), only validates and proposes. If False, commits and requires `checksum`.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "customer_id",
+          "campaign_id",
+          "status"
+        ],
+        "type": "object"
+      },
+      "name": "campaigns_set_campaign_status",
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "type": "object",
+        "x-fastmcp-wrap-result": true
+      },
+      "title": "Campaigns Set Campaign Status"
+    },
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Changes the target CPA or target ROAS of a campaign, keeping its bid strategy type.\n\nWorks on campaigns that use their own (not portfolio) bid strategy:\n- `target_cpa` applies to TARGET_CPA and to MAXIMIZE_CONVERSIONS (the optional target CPA).\n- `target_roas` applies to TARGET_ROAS and to MAXIMIZE_CONVERSION_VALUE (the optional target ROAS).\nThe strategy type itself is never switched by this tool.\n\nSafety: a change larger than `max_change_pct` (default 50%) compared with the current value is refused, which protects against typos such as 1100 instead of 110.\n\nPropose & Confirm Workflow (`validate_only` and `checksum`):\n1. Call with `validate_only=True` (the default). The tool returns `change_items` (with the old and new value) and a `checksum`, without committing anything.\n2. Present the `change_items` to the user and wait for explicit approval.\n3. Only after confirmation, call again with `validate_only=False`, the exact same parameters and the returned `checksum`.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "campaign_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "description": "The campaign ID (digits)."
+          },
+          "checksum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Checksum from the prior `validate_only=True` call. Required when `validate_only=False`."
+          },
+          "customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "description": "Google Ads Customer ID (digits or hyphenated)."
+          },
+          "login_customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional manager customer ID to use as the login-customer-id header."
+          },
+          "max_change_pct": {
+            "default": 50.0,
+            "description": "Largest allowed percent change versus the current value. Default 50.",
+            "type": "number"
+          },
+          "target_cpa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "New target CPA in the account's currency units (for example 132.0 means 132 in account currency). Provide this or `target_roas`, not both."
+          },
+          "target_roas": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "New target ROAS as a ratio (for example 3.5 means 350%). Provide this or `target_cpa`, not both."
+          },
+          "validate_only": {
+            "default": true,
+            "description": "If True (default), only validates and proposes. If False, commits and requires `checksum`.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "customer_id",
+          "campaign_id"
+        ],
+        "type": "object"
+      },
+      "name": "campaigns_update_campaign_bidding",
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "type": "object",
+        "x-fastmcp-wrap-result": true
+      },
+      "title": "Campaigns Update Campaign Bidding"
+    },
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Changes the daily budget of a campaign.\n\nCampaigns that share a budget with other campaigns are refused, because changing a shared budget would change every campaign using it.\n\nSafety: a change larger than `max_change_pct` (default 50%) compared with the current budget is refused.\n\nPropose & Confirm Workflow (`validate_only` and `checksum`):\n1. Call with `validate_only=True` (the default). The tool returns `change_items` (old and new budget) and a `checksum`, without committing anything.\n2. Present the `change_items` to the user and wait for explicit approval.\n3. Only after confirmation, call again with `validate_only=False`, the exact same parameters and the returned `checksum`.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "campaign_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "description": "The campaign ID (digits)."
+          },
+          "checksum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Checksum from the prior `validate_only=True` call. Required when `validate_only=False`."
+          },
+          "customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "description": "Google Ads Customer ID (digits or hyphenated)."
+          },
+          "daily_budget": {
+            "description": "New daily budget in the account's currency units (for example 25.0).",
+            "type": "number"
+          },
+          "login_customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional manager customer ID to use as the login-customer-id header."
+          },
+          "max_change_pct": {
+            "default": 50.0,
+            "description": "Largest allowed percent change versus the current budget. Default 50.",
+            "type": "number"
+          },
+          "validate_only": {
+            "default": true,
+            "description": "If True (default), only validates and proposes. If False, commits and requires `checksum`.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "customer_id",
+          "campaign_id",
+          "daily_budget"
+        ],
+        "type": "object"
+      },
+      "name": "campaigns_update_campaign_budget",
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "type": "object",
+        "x-fastmcp-wrap-result": true
+      },
+      "title": "Campaigns Update Campaign Budget"
+    },
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
         "readOnlyHint": true
       },
       "description": "Returns ids of customers directly accessible by the user authenticating the call.\n\nUse this tool first to discover available customer IDs if the user hasn't\nprovided one. Most other tools require a valid customer ID as input.",
