@@ -11,3 +11,4 @@ namespaces:
   assets: true
   campaigns: true
   campaign_builder: true
+  ad_management: true

@@ -36,6 +36,7 @@ ALL_CATEGORIES = [
     "assets",
     "campaigns",
     "campaign_builder",
+    "ad_management",
 ]
 
 
