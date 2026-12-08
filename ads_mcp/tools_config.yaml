@@ -10,3 +10,4 @@ namespaces:
   labels: true
   assets: true
   campaigns: true
+  campaign_builder: true

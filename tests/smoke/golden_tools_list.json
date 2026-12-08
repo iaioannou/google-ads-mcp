@@ -453,6 +453,1568 @@
         "destructiveHint": false,
         "readOnlyHint": false
       },
+      "description": "Creates a Demand Gen campaign with one ad group and one multi-asset (image) ad.\n\nCreates the campaign PAUSED, in one atomic request (all or nothing).\n\nPropose & Confirm Workflow (`validate_only` and `checksum`):\n1. Call with `validate_only=True` (the default). Google Ads validates the whole request; the tool returns `change_items` and a `checksum` without creating anything.\n2. Present the `change_items` to the user and wait for explicit approval.\n3. Only after confirmation, call again with `validate_only=False`, the exact same parameters and the returned `checksum`.\nImage and logo assets must already exist in the account. Audiences, channel controls and video ads are not set by this tool; add them in Google Ads before enabling.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "ad_group_name": {
+            "description": "Ad group name.",
+            "type": "string"
+          },
+          "bidding_strategy": {
+            "default": "MAXIMIZE_CONVERSIONS",
+            "description": "MAXIMIZE_CONVERSIONS (default; optional target_cpa), MAXIMIZE_CONVERSION_VALUE, TARGET_CPA, TARGET_ROAS or MAXIMIZE_CLICKS.",
+            "type": "string"
+          },
+          "call_to_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional text such as LEARN_MORE, SHOP_NOW, SIGN_UP, BOOK_NOW, GET_QUOTE, CONTACT_US."
+          },
+          "checksum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Required when `validate_only=False`."
+          },
+          "customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "description": "Google Ads Customer ID."
+          },
+          "daily_budget": {
+            "description": "Daily budget in account currency.",
+            "type": "number"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional end date YYYY-MM-DD."
+          },
+          "final_url": {
+            "description": "Landing page URL.",
+            "type": "string"
+          },
+          "geo_target_ids": {
+            "description": "Location IDs.",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "images": {
+            "description": "asset IDs; needs at least one marketing image (1.91:1) or square image (1:1), plus one logo (1:1).",
+            "properties": {
+              "landscape_logos": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "logos": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "marketing_images": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "portrait_marketing_images": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "square_marketing_images": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "language_ids": {
+            "description": "Language IDs.",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "login_customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional manager customer ID."
+          },
+          "max_daily_budget": {
+            "default": 300.0,
+            "description": "Typo guard. Default 300.",
+            "type": "number"
+          },
+          "name": {
+            "description": "Campaign name.",
+            "type": "string"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional start date YYYY-MM-DD."
+          },
+          "target_cpa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional target CPA."
+          },
+          "target_roas": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional target ROAS ratio."
+          },
+          "text": {
+            "description": "headlines (1-5, max 40 chars), descriptions (1-5, max 90) and business_name (max 25). long_headlines is ignored.",
+            "properties": {
+              "business_name": {
+                "type": "string"
+              },
+              "descriptions": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "headlines": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "long_headlines": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "headlines",
+              "descriptions",
+              "business_name"
+            ],
+            "type": "object"
+          },
+          "validate_only": {
+            "default": true,
+            "description": "If True (default), validates and proposes only.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "customer_id",
+          "name",
+          "daily_budget",
+          "ad_group_name",
+          "final_url",
+          "text",
+          "images",
+          "geo_target_ids",
+          "language_ids"
+        ],
+        "type": "object"
+      },
+      "name": "campaign_builder_create_demand_gen_campaign",
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "type": "object",
+        "x-fastmcp-wrap-result": true
+      },
+      "title": "Campaign Builder Create Demand Gen Campaign"
+    },
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Creates a Display campaign with one ad group and one responsive display ad.\n\nCreates the campaign PAUSED, in one atomic request (all or nothing).\n\nPropose & Confirm Workflow (`validate_only` and `checksum`):\n1. Call with `validate_only=True` (the default). Google Ads validates the whole request; the tool returns `change_items` and a `checksum` without creating anything.\n2. Present the `change_items` to the user and wait for explicit approval.\n3. Only after confirmation, call again with `validate_only=False`, the exact same parameters and the returned `checksum`.\nImage and logo assets must already exist in the account. Targeting beyond location and language (audiences, topics, placements) is not set by this tool.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "ad_group_name": {
+            "description": "Ad group name.",
+            "type": "string"
+          },
+          "bidding_strategy": {
+            "default": "MAXIMIZE_CONVERSIONS",
+            "description": "MAXIMIZE_CONVERSIONS (default), MAXIMIZE_CONVERSION_VALUE, TARGET_CPA, TARGET_ROAS, MANUAL_CPC or MAXIMIZE_CLICKS.",
+            "type": "string"
+          },
+          "call_to_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional text such as LEARN_MORE or SHOP_NOW."
+          },
+          "checksum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Required when `validate_only=False`."
+          },
+          "customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "description": "Google Ads Customer ID."
+          },
+          "daily_budget": {
+            "description": "Daily budget in account currency.",
+            "type": "number"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional end date YYYY-MM-DD."
+          },
+          "final_url": {
+            "description": "Landing page URL.",
+            "type": "string"
+          },
+          "geo_target_ids": {
+            "description": "Location IDs.",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "images": {
+            "description": "asset IDs; needs at least 1 marketing image (1.91:1), 1 square image (1:1) and 1 logo (1:1).",
+            "properties": {
+              "landscape_logos": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "logos": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "marketing_images": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "portrait_marketing_images": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "square_marketing_images": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "language_ids": {
+            "description": "Language IDs.",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "login_customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional manager customer ID."
+          },
+          "max_daily_budget": {
+            "default": 300.0,
+            "description": "Typo guard. Default 300.",
+            "type": "number"
+          },
+          "name": {
+            "description": "Campaign name.",
+            "type": "string"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional start date YYYY-MM-DD."
+          },
+          "target_cpa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional target CPA."
+          },
+          "target_roas": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional target ROAS ratio."
+          },
+          "text": {
+            "description": "headlines (1-5, max 30), long_headlines (exactly 1, max 90), descriptions (1-5, max 90), business_name (max 25).",
+            "properties": {
+              "business_name": {
+                "type": "string"
+              },
+              "descriptions": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "headlines": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "long_headlines": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "headlines",
+              "descriptions",
+              "business_name"
+            ],
+            "type": "object"
+          },
+          "validate_only": {
+            "default": true,
+            "description": "If True (default), validates and proposes only.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "customer_id",
+          "name",
+          "daily_budget",
+          "ad_group_name",
+          "final_url",
+          "text",
+          "images",
+          "geo_target_ids",
+          "language_ids"
+        ],
+        "type": "object"
+      },
+      "name": "campaign_builder_create_display_campaign",
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "type": "object",
+        "x-fastmcp-wrap-result": true
+      },
+      "title": "Campaign Builder Create Display Campaign"
+    },
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Creates a Performance Max campaign with one asset group (optionally retail with a Merchant Center feed).\n\nCreates the campaign PAUSED, in one atomic request (all or nothing).\n\nPropose & Confirm Workflow (`validate_only` and `checksum`):\n1. Call with `validate_only=True` (the default). Google Ads validates the whole request; the tool returns `change_items` and a `checksum` without creating anything.\n2. Present the `change_items` to the user and wait for explicit approval.\n3. Only after confirmation, call again with `validate_only=False`, the exact same parameters and the returned `checksum`.\nImage, logo and video assets must already exist in the account; pass their asset IDs.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_group_name": {
+            "description": "Name of the single asset group.",
+            "type": "string"
+          },
+          "bidding_strategy": {
+            "default": "MAXIMIZE_CONVERSION_VALUE",
+            "description": "MAXIMIZE_CONVERSION_VALUE (default; optional target_roas) or MAXIMIZE_CONVERSIONS (optional target_cpa), or TARGET_ROAS / TARGET_CPA.",
+            "type": "string"
+          },
+          "checksum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Required when `validate_only=False`."
+          },
+          "customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "description": "Google Ads Customer ID."
+          },
+          "daily_budget": {
+            "description": "Daily budget in account currency.",
+            "type": "number"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional end date YYYY-MM-DD."
+          },
+          "feed_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional feed label for retail campaigns."
+          },
+          "final_url": {
+            "description": "Landing page URL.",
+            "type": "string"
+          },
+          "geo_target_ids": {
+            "description": "Location IDs.",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "images": {
+            "description": "asset IDs. Needs at least 1 marketing image (1.91:1), 1 square image (1:1) and 1 logo (1:1).",
+            "properties": {
+              "landscape_logos": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "logos": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "marketing_images": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "portrait_marketing_images": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "square_marketing_images": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "language_ids": {
+            "description": "Language IDs.",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "login_customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional manager customer ID."
+          },
+          "max_daily_budget": {
+            "default": 300.0,
+            "description": "Typo guard. Default 300.",
+            "type": "number"
+          },
+          "merchant_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Merchant Center ID, only for a retail (product feed) campaign."
+          },
+          "name": {
+            "description": "Campaign name.",
+            "type": "string"
+          },
+          "path1": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional display path, max 15 chars."
+          },
+          "path2": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional display path, max 15 chars."
+          },
+          "search_themes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional search themes (audience signal), up to 25."
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional start date YYYY-MM-DD."
+          },
+          "target_cpa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional target CPA."
+          },
+          "target_roas": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional target ROAS ratio."
+          },
+          "text": {
+            "description": "headlines (3-15, max 30 chars), long_headlines (1-5, max 90), descriptions (2-5, max 90, at least one of max 60) and business_name (max 25).",
+            "properties": {
+              "business_name": {
+                "type": "string"
+              },
+              "descriptions": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "headlines": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "long_headlines": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "headlines",
+              "descriptions",
+              "business_name"
+            ],
+            "type": "object"
+          },
+          "url_expansion_opt_out": {
+            "default": false,
+            "description": "True to turn off final URL expansion. Default False.",
+            "type": "boolean"
+          },
+          "validate_only": {
+            "default": true,
+            "description": "If True (default), validates and proposes only.",
+            "type": "boolean"
+          },
+          "video_asset_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional YouTube video asset IDs."
+          }
+        },
+        "required": [
+          "customer_id",
+          "name",
+          "daily_budget",
+          "asset_group_name",
+          "final_url",
+          "text",
+          "images",
+          "geo_target_ids",
+          "language_ids"
+        ],
+        "type": "object"
+      },
+      "name": "campaign_builder_create_performance_max_campaign",
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "type": "object",
+        "x-fastmcp-wrap-result": true
+      },
+      "title": "Campaign Builder Create Performance Max Campaign"
+    },
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Creates a Search campaign with ad groups, keywords and responsive search ads.\n\nCreates the campaign PAUSED, in one atomic request (all or nothing).\n\nPropose & Confirm Workflow (`validate_only` and `checksum`):\n1. Call with `validate_only=True` (the default). Google Ads validates the whole request; the tool returns `change_items` and a `checksum` without creating anything.\n2. Present the `change_items` to the user and wait for explicit approval.\n3. Only after confirmation, call again with `validate_only=False`, the exact same parameters and the returned `checksum`.\nArgs:\n    customer_id: Google Ads Customer ID.\n    name: Campaign name.\n    daily_budget: Daily budget in account currency (for example 20 for 20 euros).\n    ad_groups: Ad groups, each with keywords and one responsive search ad.\n    geo_target_ids: Location IDs (geoTargetConstants), for example 2196 for Cyprus.\n    language_ids: Language IDs (languageConstants), for example 1000 for English, 1022 for Greek.\n    bidding_strategy: MAXIMIZE_CONVERSIONS (default), MAXIMIZE_CONVERSION_VALUE, TARGET_CPA, TARGET_ROAS, MANUAL_CPC or MAXIMIZE_CLICKS.\n    target_cpa: Target CPA in account currency (TARGET_CPA, or optional for MAXIMIZE_CONVERSIONS).\n    target_roas: Target ROAS ratio (TARGET_ROAS, or optional for MAXIMIZE_CONVERSION_VALUE).\n    campaign_negative_keywords: Optional campaign-level negative keywords.\n    include_search_partners: Serve on Search partners. Default False.\n    include_display_network: Serve on the Display Network (Search campaigns default to off). Default False.\n    start_date: Optional start date YYYY-MM-DD.\n    end_date: Optional end date YYYY-MM-DD.\n    max_daily_budget: Typo guard; budgets above this are refused. Default 300.\n    login_customer_id: Optional manager customer ID.\n    validate_only: If True (default), validates and proposes only.\n    checksum: Required when `validate_only=False`.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "ad_groups": {
+            "items": {
+              "description": "A Search ad group with keywords and one responsive search ad.",
+              "properties": {
+                "ad": {
+                  "description": "A responsive search ad.",
+                  "properties": {
+                    "descriptions": {
+                      "description": "2 to 4 descriptions, max 90 chars.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "final_url": {
+                      "type": "string"
+                    },
+                    "headlines": {
+                      "description": "3 to 15 headlines, max 30 chars.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "path1": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Max 15 chars."
+                    },
+                    "path2": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Max 15 chars."
+                    }
+                  },
+                  "required": [
+                    "final_url",
+                    "headlines",
+                    "descriptions"
+                  ],
+                  "type": "object"
+                },
+                "cpc_bid": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Default max CPC in account currency (manual CPC only)."
+                },
+                "keywords": {
+                  "items": {
+                    "description": "A keyword for a Search ad group.",
+                    "properties": {
+                      "match_type": {
+                        "default": "PHRASE",
+                        "description": "EXACT, PHRASE or BROAD.",
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "text"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "negative_keywords": {
+                  "items": {
+                    "description": "A keyword for a Search ad group.",
+                    "properties": {
+                      "match_type": {
+                        "default": "PHRASE",
+                        "description": "EXACT, PHRASE or BROAD.",
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "text"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "name",
+                "keywords",
+                "ad"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "bidding_strategy": {
+            "default": "MAXIMIZE_CONVERSIONS",
+            "type": "string"
+          },
+          "campaign_negative_keywords": {
+            "anyOf": [
+              {
+                "items": {
+                  "description": "A keyword for a Search ad group.",
+                  "properties": {
+                    "match_type": {
+                      "default": "PHRASE",
+                      "description": "EXACT, PHRASE or BROAD.",
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "checksum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          "daily_budget": {
+            "type": "number"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "geo_target_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "include_display_network": {
+            "default": false,
+            "type": "boolean"
+          },
+          "include_search_partners": {
+            "default": false,
+            "type": "boolean"
+          },
+          "language_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "login_customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "max_daily_budget": {
+            "default": 300.0,
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "target_cpa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "target_roas": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "validate_only": {
+            "default": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "customer_id",
+          "name",
+          "daily_budget",
+          "ad_groups",
+          "geo_target_ids",
+          "language_ids"
+        ],
+        "type": "object"
+      },
+      "name": "campaign_builder_create_search_campaign",
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "type": "object",
+        "x-fastmcp-wrap-result": true
+      },
+      "title": "Campaign Builder Create Search Campaign"
+    },
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Creates a standard Shopping campaign (all products in one ad group) from a linked Merchant Center feed.\n\nCreates the campaign PAUSED, in one atomic request (all or nothing).\n\nPropose & Confirm Workflow (`validate_only` and `checksum`):\n1. Call with `validate_only=True` (the default). Google Ads validates the whole request; the tool returns `change_items` and a `checksum` without creating anything.\n2. Present the `change_items` to the user and wait for explicit approval.\n3. Only after confirmation, call again with `validate_only=False`, the exact same parameters and the returned `checksum`.\nThe Merchant Center account must already be linked to the Google Ads account. All products are included in one ad group; subdivide product groups in Google Ads afterwards.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "ad_group_name": {
+            "description": "Ad group name.",
+            "type": "string"
+          },
+          "bidding_strategy": {
+            "default": "MANUAL_CPC",
+            "description": "MANUAL_CPC (default), MAXIMIZE_CLICKS, TARGET_ROAS or MAXIMIZE_CONVERSION_VALUE.",
+            "type": "string"
+          },
+          "campaign_priority": {
+            "default": 0,
+            "description": "0 (low), 1 (medium) or 2 (high).",
+            "type": "integer"
+          },
+          "checksum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Required when `validate_only=False`."
+          },
+          "cpc_bid": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Default max CPC for the ad group (needed for MANUAL_CPC)."
+          },
+          "customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "description": "Google Ads Customer ID."
+          },
+          "daily_budget": {
+            "description": "Daily budget in account currency.",
+            "type": "number"
+          },
+          "enable_local": {
+            "default": false,
+            "description": "Include local inventory ads. Default False.",
+            "type": "boolean"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional end date YYYY-MM-DD."
+          },
+          "feed_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional Merchant Center feed label (country) to use."
+          },
+          "geo_target_ids": {
+            "description": "Location IDs.",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "include_search_partners": {
+            "default": false,
+            "description": "Serve on Search partners. Default False.",
+            "type": "boolean"
+          },
+          "language_ids": {
+            "description": "Language IDs.",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "login_customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional manager customer ID."
+          },
+          "max_daily_budget": {
+            "default": 300.0,
+            "description": "Typo guard. Default 300.",
+            "type": "number"
+          },
+          "merchant_id": {
+            "description": "Linked Merchant Center ID.",
+            "type": "integer"
+          },
+          "name": {
+            "description": "Campaign name.",
+            "type": "string"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional start date YYYY-MM-DD."
+          },
+          "target_roas": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Target ROAS ratio (TARGET_ROAS, or optional for MAXIMIZE_CONVERSION_VALUE)."
+          },
+          "validate_only": {
+            "default": true,
+            "description": "If True (default), validates and proposes only.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "customer_id",
+          "name",
+          "daily_budget",
+          "merchant_id",
+          "ad_group_name",
+          "geo_target_ids",
+          "language_ids"
+        ],
+        "type": "object"
+      },
+      "name": "campaign_builder_create_shopping_campaign",
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "type": "object",
+        "x-fastmcp-wrap-result": true
+      },
+      "title": "Campaign Builder Create Shopping Campaign"
+    },
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Creates a YouTube video campaign with one ad group and one video responsive ad.\n\nCreates the campaign PAUSED, in one atomic request (all or nothing).\n\nPropose & Confirm Workflow (`validate_only` and `checksum`):\n1. Call with `validate_only=True` (the default). Google Ads validates the whole request; the tool returns `change_items` and a `checksum` without creating anything.\n2. Present the `change_items` to the user and wait for explicit approval.\n3. Only after confirmation, call again with `validate_only=False`, the exact same parameters and the returned `checksum`.\nVideo assets (YouTube) must already exist in the account. Reach-focused video formats (bumper, non-skippable, target CPM sequences) are not covered by this tool.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "ad_group_name": {
+            "description": "Ad group name.",
+            "type": "string"
+          },
+          "bidding_strategy": {
+            "default": "MAXIMIZE_CONVERSIONS",
+            "description": "MAXIMIZE_CONVERSIONS (default; optional target_cpa), TARGET_CPA or MANUAL_CPV.",
+            "type": "string"
+          },
+          "business_name": {
+            "description": "Max 25 chars.",
+            "type": "string"
+          },
+          "call_to_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional call-to-action text, max 15 chars (for example \"Learn more\")."
+          },
+          "checksum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Required when `validate_only=False`."
+          },
+          "customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "description": "Google Ads Customer ID."
+          },
+          "daily_budget": {
+            "description": "Daily budget in account currency.",
+            "type": "number"
+          },
+          "descriptions": {
+            "description": "1 to 5 descriptions, max 90 chars.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional end date YYYY-MM-DD."
+          },
+          "final_url": {
+            "description": "Landing page URL.",
+            "type": "string"
+          },
+          "geo_target_ids": {
+            "description": "Location IDs.",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "headlines": {
+            "description": "1 to 5 headlines, max 30 chars.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "language_ids": {
+            "description": "Language IDs.",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "login_customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional manager customer ID."
+          },
+          "logo_asset_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional logo image asset IDs."
+          },
+          "long_headlines": {
+            "description": "1 to 5 long headlines, max 90 chars.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "max_daily_budget": {
+            "default": 300.0,
+            "description": "Typo guard. Default 300.",
+            "type": "number"
+          },
+          "name": {
+            "description": "Campaign name.",
+            "type": "string"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional start date YYYY-MM-DD."
+          },
+          "target_cpa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional target CPA."
+          },
+          "validate_only": {
+            "default": true,
+            "description": "If True (default), validates and proposes only.",
+            "type": "boolean"
+          },
+          "video_asset_ids": {
+            "description": "YouTube video asset IDs (1 to 5).",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "customer_id",
+          "name",
+          "daily_budget",
+          "ad_group_name",
+          "final_url",
+          "video_asset_ids",
+          "headlines",
+          "long_headlines",
+          "descriptions",
+          "business_name",
+          "geo_target_ids",
+          "language_ids"
+        ],
+        "type": "object"
+      },
+      "name": "campaign_builder_create_video_campaign",
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "type": "object",
+        "x-fastmcp-wrap-result": true
+      },
+      "title": "Campaign Builder Create Video Campaign"
+    },
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": false
+      },
       "description": "Pauses or enables a campaign. Cannot remove a campaign.\n\nEnabling a campaign can start spending money, so confirm with the user before committing.\n\nPropose & Confirm Workflow (`validate_only` and `checksum`):\n1. Call with `validate_only=True` (the default). The tool returns `change_items` (old and new status) and a `checksum`, without committing anything.\n2. Present the `change_items` to the user and wait for explicit approval.\n3. Only after confirmation, call again with `validate_only=False`, the exact same parameters and the returned `checksum`.",
       "inputSchema": {
         "additionalProperties": false,
