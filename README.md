@@ -168,6 +168,10 @@ By default, tools are mounted with their category namespace prefix (`<namespace>
 | `assets_upload_video_asset` | `assets` | Mutate | Uploads a local video file to YouTube via a background task so it can be referenced by video assets (local `stdio` mode only). |
 | `labels_manage_labels` | `labels` | Mutate | Creates, updates, and removes account labels. |
 | `labels_manage_label_associations` | `labels` | Mutate | Creates and removes label associations on `CAMPAIGN`, `CUSTOMER`, `AD_GROUP`, and `AD_GROUP_CRITERION` resources. |
+| `campaigns_update_campaign_bidding` | `campaigns` | Mutate | Changes the target CPA or target ROAS of an existing campaign (strategy type is never switched). |
+| `campaigns_update_campaign_budget` | `campaigns` | Mutate | Changes the daily budget of an existing campaign with its own (not shared) budget. |
+| `campaigns_set_campaign_status` | `campaigns` | Mutate | Pauses or enables a campaign. Cannot remove a campaign. |
+| `campaigns_create_search_campaign` | `campaigns` | Mutate | Creates a complete PAUSED Search campaign in one all-or-nothing request: budget, targeting, ad groups, keywords, negative keywords, responsive search ads, sitelinks and callouts. Cannot create an enabled campaign. |
 
 ### Available Resources
 
@@ -184,7 +188,7 @@ By default, tools are mounted with their category namespace prefix (`<namespace>
 
 ### Propose & Confirm Safety Workflow
 
-All mutate tools (`assets_create_asset`, `assets_upload_video_asset`, `labels_manage_labels`, and `labels_manage_label_associations`) enforce a mandatory two-step safety workflow:
+All mutate tools (`assets_create_asset`, `assets_upload_video_asset`, `labels_manage_labels`, `labels_manage_label_associations`, and the `campaigns_*` tools) enforce a mandatory two-step safety workflow:
 
 1. **Propose (`validate_only=True`, default)**: Validates the operation (including a Google Ads API `validate_only` dry run where supported) without committing changes. Returns human-readable `change_items` and a cryptographic `checksum` bound to the `customer_id` and parameters.
 2. **Confirm (`validate_only=False`)**: After explicit user approval, pass the exact same parameters and `customer_id` along with the `checksum` from step 1. Missing or mismatched checksums are rejected before mutating the account.

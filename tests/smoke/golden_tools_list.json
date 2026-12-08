@@ -453,6 +453,532 @@
         "destructiveHint": false,
         "readOnlyHint": false
       },
+      "description": "Creates a complete, PAUSED Google Search campaign: budget, campaign, targeting, ad groups, keywords, responsive search ads and optional sitelinks and callouts.\n\nEverything is created in one all-or-nothing request. The campaign is ALWAYS created paused; it never starts spending until the user enables it. Nothing is edited or removed.\n\nPropose & Confirm Workflow (`validate_only` and `checksum`):\n1. Call with `validate_only=True` (the default). The full request is validated by the Google Ads API and the tool returns `change_items` listing everything that would be created (including every headline, description and keyword) plus a `checksum`. Nothing is created.\n2. Present the `change_items` to the user and wait for explicit approval.\n3. Only after confirmation, call again with `validate_only=False`, the exact same parameters and the returned `checksum`.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "ad_groups": {
+            "description": "One or more ad groups, each with keywords and at least one responsive search ad.",
+            "items": {
+              "description": "An ad group with its keywords and ads.",
+              "properties": {
+                "ads": {
+                  "description": "At least one responsive search ad.",
+                  "items": {
+                    "description": "A responsive search ad.",
+                    "properties": {
+                      "descriptions": {
+                        "description": "2 to 4 descriptions, each up to 90 characters.",
+                        "items": {
+                          "description": "One headline or description of a responsive search ad.",
+                          "properties": {
+                            "pin": {
+                              "anyOf": [
+                                {
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "Optional. Pin this text to a position: 1-3 for headlines, 1-2 for descriptions. Leave empty to let Google rotate it."
+                            },
+                            "text": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "text"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "final_url": {
+                        "description": "Landing page, starting with https://",
+                        "type": "string"
+                      },
+                      "headlines": {
+                        "description": "3 to 15 headlines, each up to 30 characters.",
+                        "items": {
+                          "description": "One headline or description of a responsive search ad.",
+                          "properties": {
+                            "pin": {
+                              "anyOf": [
+                                {
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "Optional. Pin this text to a position: 1-3 for headlines, 1-2 for descriptions. Leave empty to let Google rotate it."
+                            },
+                            "text": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "text"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "path1": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null,
+                        "description": "Optional display path, up to 15 characters."
+                      },
+                      "path2": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null,
+                        "description": "Optional second display path; needs path1. Up to 15 characters."
+                      }
+                    },
+                    "required": [
+                      "final_url",
+                      "headlines",
+                      "descriptions"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "cpc_bid": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Optional default max CPC in account currency. Only used with MANUAL_CPC or MAXIMIZE_CLICKS."
+                },
+                "keywords": {
+                  "description": "At least one keyword.",
+                  "items": {
+                    "description": "A keyword or negative keyword.",
+                    "properties": {
+                      "match_type": {
+                        "default": "PHRASE",
+                        "description": "EXACT, PHRASE or BROAD. Defaults to PHRASE.",
+                        "enum": [
+                          "EXACT",
+                          "PHRASE",
+                          "BROAD"
+                        ],
+                        "type": "string"
+                      },
+                      "text": {
+                        "description": "Keyword text, without brackets or quotes.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "text"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "negative_keywords": {
+                  "items": {
+                    "description": "A keyword or negative keyword.",
+                    "properties": {
+                      "match_type": {
+                        "default": "PHRASE",
+                        "description": "EXACT, PHRASE or BROAD. Defaults to PHRASE.",
+                        "enum": [
+                          "EXACT",
+                          "PHRASE",
+                          "BROAD"
+                        ],
+                        "type": "string"
+                      },
+                      "text": {
+                        "description": "Keyword text, without brackets or quotes.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "text"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "name",
+                "keywords",
+                "ads"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "bidding_strategy": {
+            "description": "MAXIMIZE_CONVERSIONS (optional `target_cpa`), MAXIMIZE_CONVERSION_VALUE (optional `target_roas`), TARGET_CPA (needs `target_cpa`), TARGET_ROAS (needs `target_roas`), MAXIMIZE_CLICKS (optional `max_cpc_ceiling`) or MANUAL_CPC (ad groups may set `cpc_bid`).",
+            "enum": [
+              "MAXIMIZE_CONVERSIONS",
+              "MAXIMIZE_CONVERSION_VALUE",
+              "TARGET_CPA",
+              "TARGET_ROAS",
+              "MAXIMIZE_CLICKS",
+              "MANUAL_CPC"
+            ],
+            "type": "string"
+          },
+          "callouts": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional callout texts (up to 25 characters each)."
+          },
+          "campaign_name": {
+            "description": "Name of the new campaign.",
+            "type": "string"
+          },
+          "campaign_negative_keywords": {
+            "anyOf": [
+              {
+                "items": {
+                  "description": "A keyword or negative keyword.",
+                  "properties": {
+                    "match_type": {
+                      "default": "PHRASE",
+                      "description": "EXACT, PHRASE or BROAD. Defaults to PHRASE.",
+                      "enum": [
+                        "EXACT",
+                        "PHRASE",
+                        "BROAD"
+                      ],
+                      "type": "string"
+                    },
+                    "text": {
+                      "description": "Keyword text, without brackets or quotes.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional negative keywords applied to the whole campaign."
+          },
+          "checksum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Checksum from the prior `validate_only=True` call. Required when `validate_only=False`."
+          },
+          "contains_eu_political_advertising": {
+            "default": false,
+            "description": "Declare whether the campaign contains EU political advertising. Default false.",
+            "type": "boolean"
+          },
+          "customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "description": "Google Ads Customer ID (digits or hyphenated)."
+          },
+          "daily_budget": {
+            "description": "Daily budget in the account's currency units (for example 20.0). The budget is created exclusively for this campaign (not shared).",
+            "type": "number"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional end date, YYYY-MM-DD."
+          },
+          "excluded_location_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional geo target constant IDs to exclude."
+          },
+          "final_url_suffix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional campaign-level final URL suffix (for example utm parameters)."
+          },
+          "include_search_partners": {
+            "default": false,
+            "description": "Also show ads on Google search partner sites. Default false. The Display Network is never included.",
+            "type": "boolean"
+          },
+          "language_ids": {
+            "description": "Language constant IDs (for example 1000 for English, 1022 for Greek). At least one is required.",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "location_ids": {
+            "description": "Geo target constant IDs to target (look them up with the search tool on the `geo_target_constant` resource). At least one is required so the campaign never defaults to all countries.",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "location_option": {
+            "default": "PRESENCE",
+            "description": "PRESENCE (people in the location, default) or PRESENCE_OR_INTEREST (people in or interested in it).",
+            "enum": [
+              "PRESENCE",
+              "PRESENCE_OR_INTEREST"
+            ],
+            "type": "string"
+          },
+          "login_customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional manager customer ID to use as the login-customer-id header."
+          },
+          "max_cpc_ceiling": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Maximum CPC limit for MAXIMIZE_CLICKS, in account currency."
+          },
+          "max_daily_budget": {
+            "default": 100.0,
+            "description": "Safety cap. A `daily_budget` above this is refused. Default 100.",
+            "type": "number"
+          },
+          "sitelinks": {
+            "anyOf": [
+              {
+                "items": {
+                  "description": "A sitelink extension.",
+                  "properties": {
+                    "description1": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Up to 35 characters. Needs description2."
+                    },
+                    "description2": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Up to 35 characters. Needs description1."
+                    },
+                    "final_url": {
+                      "type": "string"
+                    },
+                    "link_text": {
+                      "description": "Up to 25 characters.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "link_text",
+                    "final_url"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional sitelink extensions for the campaign."
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional start date, YYYY-MM-DD."
+          },
+          "target_cpa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Target CPA in account currency, for TARGET_CPA or MAXIMIZE_CONVERSIONS."
+          },
+          "target_roas": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Target ROAS as a ratio (3.5 means 350%), for TARGET_ROAS or MAXIMIZE_CONVERSION_VALUE."
+          },
+          "tracking_url_template": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional campaign-level tracking template."
+          },
+          "validate_only": {
+            "default": true,
+            "description": "If True (default), only validates and proposes. If False, creates and requires `checksum`.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "customer_id",
+          "campaign_name",
+          "daily_budget",
+          "bidding_strategy",
+          "location_ids",
+          "language_ids",
+          "ad_groups"
+        ],
+        "type": "object"
+      },
+      "name": "campaigns_create_search_campaign",
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "type": "object",
+        "x-fastmcp-wrap-result": true
+      },
+      "title": "Campaigns Create Search Campaign"
+    },
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": false
+      },
       "description": "Pauses or enables a campaign. Cannot remove a campaign.\n\nEnabling a campaign can start spending money, so confirm with the user before committing.\n\nPropose & Confirm Workflow (`validate_only` and `checksum`):\n1. Call with `validate_only=True` (the default). The tool returns `change_items` (old and new status) and a `checksum`, without committing anything.\n2. Present the `change_items` to the user and wait for explicit approval.\n3. Only after confirmation, call again with `validate_only=False`, the exact same parameters and the returned `checksum`.",
       "inputSchema": {
         "additionalProperties": false,
